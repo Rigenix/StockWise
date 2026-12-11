@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%B7%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<title>StockWise | Smart Product Inventory</title>
+<meta name="theme-color" content="#0f2e24">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top"><div><h1 class="brand">StockWise<small>Smart product inventory with hashing and sorting</small></h1>
+<div class="themes" role="group" aria-label="Theme"><span>Theme</span>
+<button class="sw fresh" data-t="fresh" aria-label="Fresh theme" aria-pressed="false"></button>
+<button class="sw midnight" data-t="midnight" aria-label="Midnight theme" aria-pressed="false"></button>
+<button class="sw sunset" data-t="sunset" aria-label="Sunset theme" aria-pressed="false"></button></div></div></div>
+<main>
+<section><div class="stats" id="stats"></div><div class="alert" id="alert" role="status"></div></section>
+
+<section>
+<h2>Dashboard</h2>
+<div class="ins">
+<div><h3>Units in stock by category</h3>
+<div class="donutwrap"><div class="donut" id="donut"><div><b id="dtot">0</b><span>units</span></div></div><ul class="legend" id="legend"></ul></div></div>
+<div><h3>Bucket load (items per bucket)</h3>
+<div class="viz small" id="load" aria-hidden="true"></div>
+<p class="note" id="loadNote"></p></div>
+<div><h3>Stock value by category</h3><div id="catval"></div></div>
+<div><h3>Top 5 by stock value</h3><div id="top5"></div></div>
+<div><h3>Recent activity</h3><ul class="log" id="log"></ul></div>
+</div>
+</section>
+
+<section>
+<h2>Add or update a product</h2>
+<form id="addForm">
+<label>SKU<input id="sku" required maxlength="12" placeholder="e.g. A105"></label>
+<label>Name<input id="name" class="wide" required maxlength="30" placeholder="Product name"></label>
+<label>Category<select id="cat"><option>Electronics</option><option>Grocery</option><option>Stationery</option><option>Household</option></select></label>
+<label>Price (RM)<input id="price" type="number" min="0" step="0.01" required></label>
+<label>Quantity<input id="qty" type="number" min="0" step="1" required></label>
+<button type="submit">Save product</button>
+</form>
+<div class="msg" id="addMsg" role="status"></div>
+</section>
+
+<section>
+<h2>Hash table</h2>
+<div class="row">
+<label>Find by SKU<input id="q" placeholder="e.g. A101"></label>
+<button id="findBtn">Search</button>
+<button id="growBtn" class="alt">Grow table (+1)</button>
+<button id="shrinkBtn" class="alt">Shrink table (−1)</button>
+<button id="viewCode" class="alt">View Java code</button>
+<label>Collision handling<select id="cm"><option value="chain">Separate chaining</option><option value="linear">Linear probing</option><option value="quad">Quadratic probing</option></select></label>
+</div>
+<p class="note" id="cmNote" style="margin:10px 0 0"></p>
+<div class="msg" id="findMsg" role="status"></div>
+<div class="trace" id="trace" aria-live="polite"></div>
+<div class="buckets" id="buckets"></div>
+<p class="note">Hash function: <code>h = (h × 31 + char code) mod tableSize</code>, applied to each character of the SKU. Pick a collision handling method above and watch how colliding products are stored. In chaining, a bucket holding more than one product (a collision) gets a coloured underline, and the number beside each bucket is its chain length. The table never changes size by itself. Use Grow (+1) and Shrink (−1) to resize it yourself: every product is re-hashed, because the bucket number depends on the table size.</p>
+</section>
+
+<section>
+<h2>Sort the inventory</h2>
+<div class="row">
+<label>Sort by<select id="key"><option value="name">Name</option><option value="price">Price</option><option value="qty">Quantity</option><option value="sku">SKU</option></select></label>
+<label>Algorithm<select id="algo"><option value="bubble">Bubble sort</option><option value="selection">Selection sort</option><option value="insertion">Insertion sort</option><option value="merge">Merge sort</option><option value="heap">Heap sort</option></select></label>
+<label>Order<select id="dir"><option value="1">Ascending</option><option value="-1">Descending</option></select></label>
+<button id="sortBtn">Sort</button>
+</div>
+<div class="viz" id="viz" aria-hidden="true"></div>
+<p class="note"><span class="dot" style="background:var(--brand)"></span>waiting<span class="dot" style="background:var(--hit)"></span>being compared<span class="dot" style="background:var(--bad)"></span>moving or placed. Taller bar means a larger value.</p>
+<div class="row">
+<label>Animation speed<input type="range" id="speed" min="1" max="10" value="5"></label>
+<button id="pauseBtn" class="alt" disabled>Pause</button>
+<button id="skipBtn" class="alt" disabled>Skip to end</button>
+</div>
+<div class="msg" id="sortMsg" role="status"></div>
+<div class="row">
+<label>Search by name<input id="ft" class="wide" placeholder="Type to filter"></label>
+<div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+</div>
+<p class="note" id="showing" style="margin:8px 0"></p>
+<div class="tw"><table><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Price (RM)</th><th>Qty</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section>
+<h2>Algorithm race</h2>
+<p class="note" style="margin:0 0 10px">All five sorting algorithms sort the same products at the same time, using the Sort by and Order choices above. The one that needs the fewest comparisons crosses the finish line first.</p>
+<div class="row"><button id="raceBtn">Start race</button></div>
+<div class="msg" id="raceMsg" role="status"></div>
+<div class="lanes" id="lanes"></div>
+</section>
+
+<section>
+<h2>Source code (Java)</h2>
+<p class="note" style="margin:0 0 8px">The logic behind this page, written in Java. Picking an algorithm in the Sort section switches the code for you.</p>
+<div class="tabs" role="group" aria-label="Code topic">
+<button class="tab" data-k="hash" aria-pressed="true">Hash table: chaining</button><button class="tab" data-k="probe" aria-pressed="false">Hash table: linear / quadratic</button><button class="tab" data-k="bubble" aria-pressed="false">Bubble sort</button><button class="tab" data-k="selection" aria-pressed="false">Selection sort</button><button class="tab" data-k="insertion" aria-pressed="false">Insertion sort</button><button class="tab" data-k="merge" aria-pressed="false">Merge sort</button><button class="tab" data-k="heap" aria-pressed="false">Heap sort</button>
+</div>
+<div class="tabs" role="group" aria-label="Actions">
+<button class="tab" id="copyBtn">Copy code</button>
+</div>
+<pre class="code" id="code" tabindex="0"></pre>
+<div class="msg" id="codeMsg" role="status"></div>
+</section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
